@@ -5,7 +5,7 @@
 .quizChoices,.quizChoices label,.quizScore,.journalHead,.journalHead label{display:flex;align-items:center;gap:10px}
 .quizChoices{margin-top:8px;gap:24px}
 .quizChoices label{cursor:pointer;padding-block:4px}
-.quizChoices input{margin:0;width:18px;height:18px;accent-color:var(--blue)}
+.quizChoices input{margin:0;width:18px;height:18px;accent-color:var(--accent)}
 .quiz .grade{width:100%;padding:8px 14px;margin-bottom:16px;border-radius:30px;background:var(--ink);color:var(--bg);font-size:14px}
 .quiz .grade:disabled{background:var(--hover);color:var(--muted);opacity:1}
 .quizScore,.journalHead{justify-content:space-between;flex-wrap:wrap}
@@ -22,7 +22,7 @@
 .solutions details>div{padding:0 0 10px}
 .journal{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .journalHead label{font-size:13px}
-.panel .journalHead input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.panel .journalHead input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 .journalRows{max-height:32vh;overflow-y:auto;margin-top:12px}
 .journalRow{display:grid;gap:5px;padding:12px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .journalRow button{justify-self:start}

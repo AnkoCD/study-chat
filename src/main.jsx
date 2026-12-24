@@ -21,6 +21,7 @@ import {ListChecks} from 'lucide-react'
 import {BookX,ChartNoAxesColumn,MessageSquarePlus,Shrink} from 'lucide-react'
 import {SelectionMenu,SideChat,Mistakes,Expenses} from './Extras.jsx'
 import {commands,matchCommands,CommandList} from './Commands.jsx'
+import './theme.css'
 
 const icons=[Grid2x2,ChartSpline,MoveUpRight,Cog,Lightbulb,Scale,ChartSpline,Grid2x2,Shapes,ChartSpline,Scale,ListChecks]
 const blank={id:'',messages:[],title:'新聊天'}
@@ -312,7 +313,7 @@ function App(){
     {open&&<div className="shade" onClick={()=>sidebar(false)}/>}
     <aside>
       <div className="brand">
-        <button className="wordmark" title="连接设置" onClick={()=>page('接入 DeepSeek')}>知页<ChevronDown/></button>
+        <button className="wordmark" title="连接设置" onClick={()=>page('接入 DeepSeek')}><img src="/mark.svg" alt=""/>知页<ChevronDown/></button>
         <div className="right"/>
         <button title="搜索聊天" onClick={()=>{search('');page('搜索聊天')}}><Search/></button>
         <button title="收起侧栏" onClick={()=>sidebar(false)}><PanelLeft/></button>
@@ -352,7 +353,16 @@ function App(){
         </section>
       </div>
       <footer>
-        {home&&!loading&&<div className="intro"><h1>今天想学点什么？</h1></div>}
+        {home&&!loading&&<div className="intro">
+          <img className="introMark" src="/mark.svg" alt=""/>
+          <h1>今天想学点什么？</h1>
+          <p>把问题写下来。知页会配图、推导，并陪你练一遍。</p>
+          <div className="starters">
+            <button type="button" disabled={!!pending} onClick={()=>load('matrix')}>矩阵线性组合</button>
+            <button type="button" disabled={!!pending} onClick={()=>load('curve')}>切线斜率</button>
+            <button type="button" disabled={!!pending} onClick={()=>load('practice')}>判断题练习</button>
+          </div>
+        </div>}
         {down&&!home&&<button className="toEnd" title="跳到底部" onClick={()=>scroll.current.scrollTo({top:scroll.current.scrollHeight,behavior:'smooth'})}><ArrowDown/></button>}
         {error&&<div role="alert">{error}<button onClick={()=>warn('')}><X/></button></div>}
         {notice&&<div className="attachment">{notice}<button onClick={()=>report('')}><X/></button></div>}
