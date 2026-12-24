@@ -1,0 +1,37 @@
+.quiz,.solutions{margin:14px 0 22px;border:1px solid var(--line);border-radius:18px;padding:0 17px;background:var(--bg)}
+.quizItem{padding:14px 0}
+.quizItem+.quizItem,.solutions details+details{border-top:1px solid var(--line)}
+.quizItem>p,.quizNote p{margin:0}
+.quizChoices,.quizChoices label,.quizScore,.journalHead,.journalHead label{display:flex;align-items:center;gap:10px}
+.quizChoices{margin-top:8px;gap:24px}
+.quizChoices label{cursor:pointer;padding-block:4px}
+.quizChoices input{margin:0;width:18px;height:18px;accent-color:var(--blue)}
+.quiz .grade{width:100%;padding:8px 14px;margin-bottom:16px;border-radius:30px;background:var(--ink);color:var(--bg);font-size:14px}
+.quiz .grade:disabled{background:var(--hover);color:var(--muted);opacity:1}
+.quizScore,.journalHead{justify-content:space-between;flex-wrap:wrap}
+.quizScore{padding:10px 0 15px;border-top:1px solid var(--line)}
+.quizScore button{padding:5px 10px;font-size:14px}
+.quizScore small{display:block;color:var(--muted);font-size:12px}
+.quizNote{margin-top:6px;padding:9px 12px;border-radius:10px;background:var(--side);font-size:14px}
+.quizNote.pass b{color:var(--green)}
+.quizNote.miss b{color:var(--orange)}
+.solutions>details{margin:0;padding:0}
+.solutions summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:15px 0;color:var(--ink);font-size:16px}
+.solutions details[open] svg{transform:rotate(180deg)}
+.solutions summary::-webkit-details-marker{display:none}
+.solutions details>div{padding:0 0 10px}
+.journal{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.journalHead label{font-size:13px}
+.panel .journalHead input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.journalRows{max-height:32vh;overflow-y:auto;margin-top:12px}
+.journalRow{display:grid;gap:5px;padding:12px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.journalRow button{justify-self:start}
+.journal .plain{padding:6px 12px}
+.journal>small{display:block;margin:6px 0}
+.journal small{color:var(--muted)}
+.bar .interrupt{background:var(--ink);color:var(--bg);height:35px;border-radius:20px;padding:0 11px;font-size:14px}
+.bar .interrupt:disabled{background:var(--hover);color:var(--muted)}
+.bubble.added{margin-top:-15px}
+.answerTools{flex-wrap:wrap}
+.usage{cursor:help}
+@media(max-width:500px){.quiz,.solutions{padding-inline:12px}.solutions summary{font-size:15px}}

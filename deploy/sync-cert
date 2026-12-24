@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+src=/opt/zhiyestudy/letsencrypt/live/zhiyestudy
+dest=/opt/1panel/apps/openresty/openresty/conf/ssl/zhiyestudy
+install -d -m 700 "$dest"
+openssl x509 -in "$src/fullchain.pem" -noout -checkip 43.166.11.219 | grep -q 'does match'
+if cmp -s "$src/fullchain.pem" "$dest/fullchain.pem" && cmp -s "$src/privkey.pem" "$dest/privkey.pem"; then exit 0; fi
+install -m 600 "$src/privkey.pem" "$dest/privkey.pem"
+install -m 644 "$src/fullchain.pem" "$dest/fullchain.pem"
+docker exec 1Panel-openresty-TTiL nginx -t
+docker exec 1Panel-openresty-TTiL nginx -s reload

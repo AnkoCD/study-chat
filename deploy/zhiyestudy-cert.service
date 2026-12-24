@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew short-lived HTTPS certificate for Zhiye
+After=network-online.target docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/zhiyestudy/build/py/bin/certbot --config-dir /opt/zhiyestudy/letsencrypt --work-dir /opt/zhiyestudy/acme-work --logs-dir /opt/zhiyestudy/acme-logs renew --cert-name zhiyestudy --quiet
+ExecStartPost=/opt/zhiyestudy/sync-cert

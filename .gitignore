@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+key.txt
+runtime/
+mcp.json
+*.zip
+data/
+*.log
+checks/
+private/
+*.pem
+*.key
+*.ppk
+*password*.txt
+*passwd*.txt
+*.tar.gz

@@ -1,0 +1,93 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+import {create} from '../server.mjs'
+import {once} from 'node:events'
+
+mkdirSync('checks',{recursive:true})
+let sent
+const port=32871
+const {app,db}=create({port,key:'test-only',answer:async data=>{
+  sent=data
+  const text='互动测试\n\n```study\n{"type":"curve","expr":"sin(x)","x":0}\n```\n\n**完成**'
+  data.notify({delta:text.slice(0,20)})
+  data.notify({delta:text.slice(20)})
+  return [{role:'user',text:data.question},{role:'assistant',text}]
+}})
+const service=app.listen(port,'127.0.0.1')
+await once(service,'listening')
+const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'})
+const p=await browser.newPage({viewport:{width:1440,height:960}})
+p.setDefaultTimeout(5000)
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
+p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,240))})
+const sel=s=>p.locator(s)
+const click=title=>p.getByTitle(title,{exact:true}).click()
+const byText=t=>p.getByText(t,{exact:true}).last().click()
+const shot=async name=>{await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'checks/'+name+'.png'})}
+try {
+  await p.goto('http://127.0.0.1:'+port)
+  await sel('.intro').waitFor()
+  await byText('互动示例')
+  await byText('从矩阵读出线性组合')
+  await sel('.col').first().waitFor()
+  await sel('[aria-label="第 5 列"]').click()
+  assert.match(await sel('.readout').innerText(),/第 5 列/)
+  await click('放大图形')
+  assert.equal(await sel('.zoom .col[aria-pressed=true]').getAttribute('aria-label'),'第 5 列')
+  await p.keyboard.press('Escape')
+  await sel('.inlineFigure').waitFor()
+  assert.match(await sel('.readout').innerText(),/第 5 列/)
+  await click('重置图形')
+  assert.match(await sel('.readout').innerText(),/第 4 列/)
+  await byText('学习记忆')
+  await sel('.panel textarea').fill('图解')
+  await byText('保存')
+  await sel('.panel').waitFor({state:'hidden'})
+  await sel('[aria-label="第 5 列"]').click()
+  await sel('.composer textarea').fill('请换成正弦函数的例子')
+  await click('发送')
+  await sel('.plot').waitFor()
+  assert.equal(sent.memory,'图解')
+  assert.match(sent.visual,/第 5 列/)
+  assert.equal(await sel('.figure').count(),2)
+  await p.reload()
+  await sel('.plot').waitFor()
+  assert.equal(await sel('.figure').count(),2)
+  await p.goto('http://127.0.0.1:'+port,{waitUntil:'networkidle'})
+  await byText('互动示例')
+  await sel('nav .item').filter({hasText:'导数与切线'}).click()
+  const plot=await sel('.plot').boundingBox()
+  await p.mouse.move(plot.x+plot.width/2,plot.y+plot.height/2)
+  await p.mouse.down();await p.mouse.move(plot.x+plot.width/2-63,plot.y+plot.height/2);await p.mouse.up()
+  assert.match(await sel('.readout').innerText(),/−/)
+  await click('重置图形')
+  await shot('curve')
+  await sel('nav .item').filter({hasText:'向量加法'}).click()
+  await sel('input[type=range]').first().press('Home')
+  assert.match(await sel('.readout').innerText(),/−5,0/)
+  await click('重置图形')
+  await shot('vectors')
+  await click('深色模式')
+  await p.setViewportSize({width:390,height:844})
+  await click('展开侧栏')
+  await sel('nav .item').filter({hasText:'从矩阵'}).first().click()
+  await shot('mobile')
+  assert.ok(await sel('.matrixScroll').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await click('浅色模式')
+  await p.setViewportSize({width:1440,height:960})
+  await sel('aside').waitFor()
+  await p.route('**/api/info',r=>r.fulfill({json:{ready:false,history:[],memory:''}}))
+  await p.reload()
+  await sel('.notice button').waitFor()
+  await shot('desktop')
+  await click('发送')
+  await sel('.panel[open]').waitFor()
+  assert.deepEqual(errors,[])
+  console.log('Passed: matrix selection, zoom, reset, memory, streaming, visual context, reload, graph drag, vectors, theme, mobile, setup dialog.')
+} finally {
+  await browser.close()
+  service.close()
+  db.close()
+}

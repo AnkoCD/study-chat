@@ -1,0 +1,35 @@
+[Unit]
+Description=Zhiye private learning app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zhiyestudy
+Group=zhiyestudy
+WorkingDirectory=/opt/zhiyestudy/build/app
+EnvironmentFile=/etc/zhiyestudy.env
+Environment=TZ=Asia/Shanghai
+Environment=NODE_ENV=production
+Environment=PATH=/opt/zhiyestudy/build/node/node_modules/node-linux-x64/bin:/usr/bin:/bin
+Environment=STUDY_PYTHON=/opt/zhiyestudy/build/py/bin/python
+ExecStart=/opt/zhiyestudy/build/node/node_modules/node-linux-x64/bin/node server.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ReadWritePaths=/opt/zhiyestudy/build/app/data
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LimitCORE=0
+MemoryMax=1350M
+TasksMax=100
+
+[Install]
+WantedBy=multi-user.target

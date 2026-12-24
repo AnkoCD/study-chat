@@ -1,0 +1,42 @@
+.app.withCanvas{--panel:min(47vw,810px);padding-right:var(--panel)}
+.figure.docked{overflow:visible;border:0}
+.dockLink{width:100%;border:1px solid var(--line);padding:12px;color:var(--muted);font-size:14px}
+.docked .inlineFigure{position:fixed;inset:0 0 0 auto;width:var(--panel);height:100dvh;overflow:auto;z-index:3;border-radius:0;border-left:1px solid var(--line);scrollbar-width:thin}
+.docked .inlineFigure .fighead{position:sticky;top:0;background:var(--bg);z-index:2;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.docked .inlineFigure .figbody{padding:0 clamp(14px,2vw,36px) 20px}
+.docked .inlineFigure .plot,.docked .inlineFigure .mechanism{max-height:55dvh}
+.spatial{position:relative;background:var(--side);border-radius:14px}
+.spacePlot{display:block;width:100%;max-height:48vh;touch-action:none;cursor:grab;border-radius:14px}
+.spacePlot:active{cursor:grabbing}
+.figure .switch{background:var(--side);width:fit-content;padding:3px;border-radius:12px}
+.figure .switch button[aria-pressed=true]{color:var(--ink);background:var(--bg);box-shadow:0 1px 4px var(--shade)}
+.spatial small{position:absolute;bottom:9px;left:12px;font-size:12px;color:var(--muted);pointer-events:none}
+.spaceTools{position:absolute;right:10px;bottom:9px;background:var(--bg);display:flex;border:1px solid var(--line);border-radius:11px}
+.spaceTools button{width:32px;height:30px}
+.spaceTools svg{width:16px}
+.answerTools{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.usage{font-size:12px;font-variant-numeric:tabular-nums}
+.preferences{display:grid;gap:10px;margin-block:16px;font-size:14px}
+.preferences label{display:flex;align-items:center;justify-content:space-between}
+.preferences label input[type=checkbox]{appearance:auto;accent-color:var(--blue);width:17px;height:17px;padding:0;margin:0}
+.preferences select{border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:6px 10px}
+.verdict,.calculator{border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:10px 0;font-size:14px;overflow-wrap:anywhere}
+.verdict summary,.calculator summary{font-weight:500;color:var(--muted);cursor:pointer}
+.verdict.match summary{color:var(--green)}
+.verdict.mismatch summary,.repairNote{color:var(--orange)}
+.verdict small{color:var(--muted)}
+.calculator label{display:block;margin:8px 0}
+.calculator input{display:block;width:100%;background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px}
+@media(min-width:801px) and (max-width:1249px){
+  .withCanvas.open{--panel:40vw}
+  .withCanvas.open aside{position:fixed;inset:0 auto 0 0}
+}
+@media(max-width:800px){
+  .app.withCanvas{padding-right:0;padding-top:48dvh}
+  .docked .inlineFigure{inset:0 0 auto 0;width:100%;height:48dvh;border-left:0;border-bottom:1px solid var(--line)}
+  .docked .inlineFigure .fighead{padding:4px 0;margin-bottom:8px}
+  .docked .inlineFigure .plot,.docked .inlineFigure .mechanism,.docked .inlineFigure .spacePlot{max-height:28dvh}
+  .withCanvas header{height:40px}
+  .withCanvas .thread{padding-top:4px}
+  .spaceTools button{width:27px;height:26px}
+}

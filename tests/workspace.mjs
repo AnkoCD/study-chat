@@ -1,0 +1,83 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {create} from '../server.mjs'
+import {mkdirSync} from 'node:fs'
+mkdirSync('checks',{recursive:true})
+const port=32878
+let request
+const {app,db}=create({port,key:'mock',answer:async args=>{
+  request=args
+  const text='测试回答'
+  return [{role:'user',text:args.question},{role:'assistant',text}]
+}})
+const s=app.listen(port,'127.0.0.1')
+await once(s,'listening')
+const browser=await chromium.launch({channel:'msedge'})
+const p=await browser.newPage({viewport:{width:1440,height:900}})
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
+p.setDefaultTimeout(9000)
+const $=q=>p.locator(q)
+const click=t=>p.getByRole('button',{name:t,exact:true}).first().click()
+const titled=t=>p.getByTitle(t,{exact:true}).click()
+const shot=async name=>{await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'checks/'+name+'.png'})}
+try{
+  await p.goto('http://127.0.0.1:'+port)
+  await $('.intro').waitFor()
+  await shot('new-home')
+  await titled('思考强度')
+  await shot('thinking')
+  await click('最高')
+  await p.reload()
+  await $('.intro').waitFor()
+  assert.match(await $('.connection').innerText(),/最高/)
+  await click('资料空间')
+  await click('新建笔记')
+  await p.getByPlaceholder('资料标题').fill('力学笔记')
+  await p.getByPlaceholder('粘贴需要长期查阅的文字').fill('滚动轴承试验的课堂编号是 2473。')
+  await click('保存')
+  await p.getByText('力学笔记').waitFor()
+  await $('.workpane input[type=file]').setInputFiles({name:'课堂资料.txt',mimeType:'text/plain',buffer:Buffer.from('这是时间管理课的作业。')})
+  await p.getByText('课堂资料.txt').waitFor()
+  await shot('library')
+  await p.getByPlaceholder('搜索知识库').fill('滚动轴承')
+  await click('搜索')
+  await $('.snippet').waitFor()
+  assert.match(await $('.snippet').innerText(),/2473/)
+  await titled('关闭')
+  await click('插件')
+  await $('.record .pill').first().click()
+  await click('MCP')
+  await click('检查连接')
+  await p.getByText(/连接成功/).waitFor()
+  await click('启用')
+  await shot('plugins')
+  await click('Python')
+  await click('允许模型调用')
+  await p.getByLabel('Python 代码').fill("import numpy as np\nprint(np.mean([10, 20, 30]))\nwith open('/out/demo.csv','w') as f:\n    f.write('x,y\\n1,2')")
+  await click('运行')
+  await $('.output').waitFor({timeout:46000})
+  assert.match(await $('.output').innerText(),/20.0/)
+  await $('.pyfile a').waitFor()
+  await shot('python')
+  await titled('关闭')
+  await $('.composer textarea').fill('滚动轴承试验编号是多少')
+  await titled('发送')
+  await $('.traces details').waitFor()
+  assert.equal(request.effort,'max')
+  assert.equal(request.context.skill,'循序讲解')
+  assert.equal(request.context.references[0].name,'力学笔记')
+  assert.equal(request.tools.defs.length,3)
+  await p.setViewportSize({width:390,height:844})
+  await titled('展开侧栏')
+  await click('新聊天')
+  for(let i=0;i<3;i++)await $('.tags button').first().click()
+  await shot('new-mobile')
+  await titled('附件与工具')
+  await click('Python 沙箱')
+  await $('.pybox').waitFor()
+  assert.ok(await $('.panel').evaluate(x=>x.scrollWidth<=x.clientWidth))
+  assert.deepEqual(errors,[])
+  console.log('Workspace UI passed.')
+}finally{await browser.close();s.close();db.close()}
